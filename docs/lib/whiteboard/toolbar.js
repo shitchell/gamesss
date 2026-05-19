@@ -108,10 +108,10 @@ class Toolbar extends LitElement {
         </div>
 
         <div class="section-label">Color</div>
-        <color-picker @color-changed=${this._onColorChanged}></color-picker>
+        <color-picker></color-picker>
 
         <div class="section-label">Size</div>
-        <size-slider @size-changed=${this._onSizeChanged}></size-slider>
+        <size-slider></size-slider>
       </div>
     `;
   }
@@ -127,27 +127,6 @@ class Toolbar extends LitElement {
     );
   }
 
-  _onColorChanged(e) {
-    // Re-dispatch so parent can listen on the toolbar element
-    this.dispatchEvent(
-      new CustomEvent('color-changed', {
-        bubbles: true,
-        composed: true,
-        detail: e.detail,
-      })
-    );
-  }
-
-  _onSizeChanged(e) {
-    // Re-dispatch so parent can listen on the toolbar element
-    this.dispatchEvent(
-      new CustomEvent('size-changed', {
-        bubbles: true,
-        composed: true,
-        detail: e.detail,
-      })
-    );
-  }
 }
 
 customElements.define('wb-toolbar', Toolbar);

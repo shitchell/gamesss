@@ -115,10 +115,10 @@ class WhiteboardApp extends LitElement {
     const joinMatch = hash.match(/^join=(.+)$/);
 
     if (createMatch) {
-      this.roomCode = createMatch[1];
+      this.roomCode = decodeURIComponent(createMatch[1]);
       this.isHost = true;
     } else if (joinMatch) {
-      this.roomCode = joinMatch[1];
+      this.roomCode = decodeURIComponent(joinMatch[1]);
       this.isHost = false;
     } else {
       // No valid hash — redirect to landing page
@@ -159,9 +159,10 @@ class WhiteboardApp extends LitElement {
     this.addEventListener('peer-data', (e) => {
       const { type, payload } = e.detail;
 
+      const senderId = e.detail.senderId;
       switch (type) {
         case 'stroke-start':
-          canvas.addRemoteStroke(payload);
+          canvas.addRemoteStroke({ ...payload, peerId: senderId });
           break;
         case 'stroke-move':
           canvas.updateRemoteStroke(payload.id, payload.points);
@@ -190,7 +191,7 @@ class WhiteboardApp extends LitElement {
   }
 
   _copyLink() {
-    const url = `${location.origin}${location.pathname}#join=${this.roomCode}`;
+    const url = `${location.origin}${location.pathname}#join=${encodeURIComponent(this.roomCode)}`;
     navigator.clipboard.writeText(url).then(() => {
       this.copyLabel = 'Copied!';
       setTimeout(() => {

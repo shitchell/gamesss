@@ -19,7 +19,8 @@ class DrawingCanvas extends LitElement {
       display: block;
       width: 100%;
       height: 100%;
-      cursor: crosshair;
+      cursor: none;
+      touch-action: none;
     }
   `;
 
@@ -44,6 +45,7 @@ class DrawingCanvas extends LitElement {
     this._spaceHeld = false;
     this._currentStrokeId = null;
     this._lastPanPos = null;
+    this._cursorScreen = null; // { x, y } in screen coords for cursor overlay
 
     // Render loop
     this._rafId = null;
@@ -56,9 +58,9 @@ class DrawingCanvas extends LitElement {
 
     // Bound handlers (for cleanup)
     this._onWheel = this._onWheel.bind(this);
-    this._onMouseDown = this._onMouseDown.bind(this);
-    this._onMouseMove = this._onMouseMove.bind(this);
-    this._onMouseUp = this._onMouseUp.bind(this);
+    this._onPointerDown = this._onPointerDown.bind(this);
+    this._onPointerMove = this._onPointerMove.bind(this);
+    this._onPointerUp = this._onPointerUp.bind(this);
     this._onContextMenu = this._onContextMenu.bind(this);
     this._onKeyDown = this._onKeyDown.bind(this);
     this._onKeyUp = this._onKeyUp.bind(this);
@@ -98,10 +100,10 @@ class DrawingCanvas extends LitElement {
 
     // Attach mouse/wheel listeners to the canvas
     this._canvas.addEventListener('wheel', this._onWheel, { passive: false });
-    this._canvas.addEventListener('mousedown', this._onMouseDown);
-    this._canvas.addEventListener('mousemove', this._onMouseMove);
-    this._canvas.addEventListener('mouseup', this._onMouseUp);
-    this._canvas.addEventListener('mouseleave', this._onMouseUp);
+    this._canvas.addEventListener('pointerdown', this._onPointerDown);
+    this._canvas.addEventListener('pointermove', this._onPointerMove);
+    this._canvas.addEventListener('pointerup', this._onPointerUp);
+    this._canvas.addEventListener('pointerleave', this._onPointerUp);
     this._canvas.addEventListener('contextmenu', this._onContextMenu);
 
     // Resize observer for proper canvas sizing
@@ -172,7 +174,7 @@ class DrawingCanvas extends LitElement {
     this.camera.y += worldBefore.y - worldAfter.y;
   }
 
-  _onMouseDown(e) {
+  _onPointerDown(e) {
     // Middle mouse button = pan
     if (e.button === 1) {
       e.preventDefault();
@@ -232,7 +234,11 @@ class DrawingCanvas extends LitElement {
     }
   }
 
-  _onMouseMove(e) {
+  _onPointerMove(e) {
+    // Track cursor for overlay circle
+    const rect = this._canvas.getBoundingClientRect();
+    this._cursorScreen = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+
     if (this._isPanning) {
       const dx = e.clientX - this._lastPanPos.x;
       const dy = e.clientY - this._lastPanPos.y;
@@ -265,11 +271,11 @@ class DrawingCanvas extends LitElement {
     }
   }
 
-  _onMouseUp(e) {
+  _onPointerUp(e) {
     if (this._isPanning) {
       this._isPanning = false;
       this._lastPanPos = null;
-      this._canvas.style.cursor = this._spaceHeld ? 'grab' : 'crosshair';
+      this._canvas.style.cursor = this._spaceHeld ? 'grab' : 'none';
       return;
     }
 
@@ -318,7 +324,7 @@ class DrawingCanvas extends LitElement {
     if (e.code === 'Space') {
       this._spaceHeld = false;
       if (this._canvas && !this._isPanning) {
-        this._canvas.style.cursor = 'crosshair';
+        this._canvas.style.cursor = 'none';
       }
     }
   }
@@ -391,8 +397,19 @@ class DrawingCanvas extends LitElement {
       this._drawStroke(ctx, stroke);
     }
 
-    // Reset composite operation
+    // Reset composite operation and draw cursor overlay
     ctx.globalCompositeOperation = 'source-over';
+
+    // Draw cursor circle (in screen space)
+    if (this._cursorScreen && !this._isPanning) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const radius = (this.size * this.camera.zoom) / 2;
+      ctx.beginPath();
+      ctx.arc(this._cursorScreen.x, this._cursorScreen.y, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = this.tool === 'eraser' ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.3)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
   }
 
   _drawStroke(ctx, stroke) {
