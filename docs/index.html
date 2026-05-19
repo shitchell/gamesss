@@ -14,9 +14,180 @@
     }
   }
   </script>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 2.5rem;
+      color: #fff;
+    }
+
+    .card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 640px;
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: #ccc;
+    }
+
+    .options {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .option {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .option label {
+      font-size: 0.85rem;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .divider {
+      width: 1px;
+      background: #2a2a2a;
+      align-self: stretch;
+    }
+
+    #join-input {
+      background: #1a1a1a;
+      color: #e0e0e0;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #join-input:focus {
+      border-color: #888;
+    }
+
+    .btn {
+      background: #1e6def;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover {
+      background: #1a5fd4;
+    }
+
+    .btn:active {
+      background: #1550b8;
+    }
+
+    .btn:disabled {
+      background: #333;
+      color: #666;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 520px) {
+      h1 {
+        font-size: 2.5rem;
+      }
+
+      .options {
+        flex-direction: column;
+      }
+
+      .divider {
+        width: auto;
+        height: 1px;
+        align-self: auto;
+      }
+    }
+  </style>
 </head>
 <body>
   <h1>gamesss</h1>
-  <p>coming soon</p>
+
+  <div class="card">
+    <h2>Whiteboard</h2>
+    <div class="options">
+      <div class="option">
+        <label>Create a room</label>
+        <room-code-input id="create-input"></room-code-input>
+        <button class="btn" id="create-btn">Create</button>
+      </div>
+      <div class="divider"></div>
+      <div class="option">
+        <label>Join a room</label>
+        <input type="text" id="join-input" placeholder="enter room code" />
+        <button class="btn" id="join-btn" disabled>Join</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import './lib/components/room-code-input.js';
+
+    const createInput = document.getElementById('create-input');
+    const createBtn = document.getElementById('create-btn');
+    const joinInput = document.getElementById('join-input');
+    const joinBtn = document.getElementById('join-btn');
+
+    createBtn.addEventListener('click', () => {
+      const code = createInput.value.trim();
+      if (code) {
+        window.location.href = `whiteboard/#create=${encodeURIComponent(code)}`;
+      }
+    });
+
+    joinInput.addEventListener('input', () => {
+      joinBtn.disabled = !joinInput.value.trim();
+    });
+
+    joinBtn.addEventListener('click', () => {
+      const code = joinInput.value.trim();
+      if (code) {
+        window.location.href = `whiteboard/#join=${encodeURIComponent(code)}`;
+      }
+    });
+
+    joinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && joinInput.value.trim()) {
+        joinBtn.click();
+      }
+    });
+
+    createInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        createBtn.click();
+      }
+    });
+  </script>
 </body>
 </html>
